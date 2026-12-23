@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#203f39">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
+<title>Alemanha de trem · Roteiro</title>
+<style>
+*{box-sizing:border-box}html{background:#f1ede5;color:#203f39;font:16px/1.5 system-ui,sans-serif}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:18px}
+main{width:min(100%,480px);overflow:hidden;background:#fffcf6;border:1px solid #dedacc;border-radius:20px;box-shadow:0 12px 50px #5032250b}
+header{background:#193e37;color:white;padding:28px 30px 0}
+header svg{display:block;width:calc(100% + 60px);margin:14px -30px 0}
+h1{font:normal clamp(1.9rem,8vw,2.7rem)/1.1 Georgia,serif;letter-spacing:-.03em;margin:8px 0}
+small{font-size:.84rem;font-weight:650;letter-spacing:.13em;color:#edcf98}
+section{padding:24px 30px 30px}
+label,h2{display:block;color:#233f39;font-size:1.04rem;font-weight:700;margin:0 0 .45rem}
+p{margin:0 0 1rem;color:#51645b}
+input,button{width:100%;font:inherit;border-radius:10px;padding:12px 14px}
+input{border:1px solid #b9c9c4;background:white;color:#1f3a36}
+button{color:white;background:#203f39;font-weight:700;border:none;cursor:pointer;margin-top:12px}
+button:hover{background:#315c53}
+:focus-visible{outline:3px solid #c69346;outline-offset:3px}
+#problem{color:#7b3342;font-weight:600;margin:12px 0 0}
+progress{width:100%;height:10px;display:block;accent-color:#356659}
+progress::-webkit-progress-bar{background:#dce7df;border-radius:12px}
+progress::-webkit-progress-value{background:#356659;border-radius:12px}
+@media(max-width:370px){section{padding:20px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<small>ROTEIRO DE VIAGEM</small>
+<h1>Alemanha de trem</h1>
+<svg viewBox="0 0 480 93" aria-hidden="true">
+<circle cx="359" cy="33" r="20" fill="#edcf98"/>
+<path d="M0 68 75 28 103 41 187 8 268 53 302 37 360 64 456 12 480 26V93H0Z" fill="#547269"/>
+<path d="M115 36 187 8 225 29 194 24 181 29 165 23Z M427 28 456 12 480 26 462 23 451 27 449 23Z" fill="#d9e3db"/>
+<path d="m0 43 118 36 81-31 99 30 55-17 127-18v50H0z" fill="#2c514a"/>
+<path fill="#fffcf6" d="M0 69q72-9 135 5t150 5q109-8 195-27v41H0Z"/>
+<g fill="#fffcf6"><path d="m51 37-8 14h5l-9 13h8l-11 13h29L54 64h7l-8-13h5zM85 47l-6 10h4l-7 11h5l-8 10h23l-8-10h5l-7-11h4zM413 33l-7 11h4l-8 12h6l-9 12h27l-9-12h6l-8-12h5z"/></g>
+</svg>
+</header>
+<section>
+<noscript>Ative o JavaScript para abrir o roteiro.</noscript>
+<div hidden id="loading" role="status"><h2>Abrindo o roteiro…</h2><p id="status">Carregando os mapas e as fotos no seu dispositivo.</p><progress id="load" max="7" value="0" aria-label="Carregamento"></progress></div>
+<form id="gate" hidden>
+<label for="key">Link de acesso</label>
+<p>Use o link completo que recebeu, incluindo a parte depois de #. O roteiro abre neste dispositivo.</p>
+<input id="key" type="password" autocomplete="off" placeholder="Cole o link completo ou a chave" required autocorrect="off" spellcheck="false">
+<button type="submit">Abrir roteiro</button>
+<p id="problem" role="alert" hidden></p>
+</form>
+</section>
+</main>
+<script>
+(()=>{
+'use strict';
+const find=id=>document.getElementById(id);
+const form=find('gate'),input=find('key'),message=find('problem'),loading=find('loading'),meter=find('load'),status=find('status');
+const sizes=[2949120, 2949120, 2949120, 2949120, 2949120, 2949120, 2899881];
+let busy=false;
+function offer(reason=''){
+  loading.hidden=true;form.hidden=false;message.hidden=!reason;message.textContent=reason;
+}
+function readKey(t){
+  const value=t.trim().split('#').pop().replace(/^acesso=/,'');
+  return /^[\w-]{43}$/.test(value)?value:null;
+}
+async function start(k){
+  if(busy)return;
+  if(!k){offer();return}
+  if(!globalThis.crypto?.subtle||!globalThis.DecompressionStream){offer('Abra o link com HTTPS em uma versão atual do Chrome, Safari, Firefox ou Edge.');return}
+  busy=true;form.hidden=true;loading.hidden=false;meter.value=0;
+  status.textContent='Baixando o roteiro e as fotos para este dispositivo.';
+  const requests=new AbortController();
+  try{
+    const keyBytes=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
+    const key=await crypto.subtle.importKey('raw',keyBytes,{name:'AES-GCM'},false,['decrypt']);
+    const bytes=new Uint8Array(sizes.reduce((a,b)=>a+b,0));
+    let next=0;
+    async function download(){
+      while(next<sizes.length){
+        const i=next++;
+        const res=await fetch('./guia/parte-'+String(i+1).padStart(2,'0')+'.bin',{signal:requests.signal,referrerPolicy:'no-referrer'});
+        if(!res.ok)throw new Error('transfer');
+        const part=new Uint8Array(await res.arrayBuffer());
+        if(part.length!==sizes[i])throw new Error('transfer');
+        bytes.set(part,i*sizes[0]);meter.value+=1;
+      }
+    }
+    await Promise.all([download(),download(),download()]);
+    status.textContent='Preparando os passeios e as fotos…';
+    const packed=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12),additionalData:new TextEncoder().encode('roteiro-v1')},key,bytes.subarray(12));
+    const stream=new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const html=await new Response(stream).text();
+    if(!html.startsWith('<!doctype html>'))throw new Error('format');
+    input.value='';
+    if(readKey(location.hash)!==k)history.replaceState(null,'','#acesso='+k);
+    document.open();
+    document.write(html);
+    document.close();
+  }catch(e){
+    requests.abort();
+    offer(e.name==='OperationError'?'O link não abriu este roteiro. Confira se copiou a chave completa.':'Não foi possível carregar o roteiro. Verifique a conexão e abra o link novamente.');
+  }finally{busy=false}
+}
+form.addEventListener('submit',e=>{e.preventDefault();const k=readKey(input.value);if(k)start(k);else offer('Cole o link completo, incluindo tudo o que vem depois de #.')});
+window.addEventListener('hashchange',()=>start(readKey(location.hash)));
+start(readKey(location.hash));
+})();
+</script>
+</body></html>
