@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#203f39">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; media-src 'self' blob: data:; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>Alemanha de trem · Roteiro</title>
 <style>
 *{box-sizing:border-box}html{background:#f1ede5;color:#203f39;font:16px/1.5 system-ui,sans-serif}
@@ -62,7 +62,7 @@ progress::-webkit-progress-value{background:#356659;border-radius:12px}
 'use strict';
 const find=id=>document.getElementById(id);
 const form=find('gate'),input=find('key'),message=find('problem'),loading=find('loading'),meter=find('load'),status=find('status');
-const sizes=[2949120, 2949120, 2949120, 2949120, 2949120, 2949120, 2919358];
+const sizes=[2949120, 2949120, 2949120, 2949120, 2949120, 2949120, 2906092];
 let busy=false;
 function offer(reason=''){
   loading.hidden=true;form.hidden=false;message.hidden=!reason;message.textContent=reason;
@@ -86,7 +86,7 @@ async function start(k){
     async function download(){
       while(next<sizes.length){
         const i=next++;
-        const res=await fetch('./guia/p2/parte-'+String(i+1).padStart(2,'0')+'.bin',{signal:requests.signal,referrerPolicy:'no-referrer'});
+        const res=await fetch('./guia/v3/parte-'+String(i+1).padStart(2,'0')+'.bin',{signal:requests.signal,referrerPolicy:'no-referrer'});
         if(!res.ok)throw new Error('transfer');
         const part=new Uint8Array(await res.arrayBuffer());
         if(part.length!==sizes[i])throw new Error('transfer');
