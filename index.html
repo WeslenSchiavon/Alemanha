@@ -62,7 +62,7 @@ progress::-webkit-progress-value{background:#356659;border-radius:12px}
 'use strict';
 const find=id=>document.getElementById(id);
 const form=find('gate'),input=find('key'),message=find('problem'),loading=find('loading'),meter=find('load'),status=find('status');
-const sizes=[2949120, 2949120, 2949120, 2949120, 2949120, 2949120, 2949120, 259601];
+const sizes=[2949120, 2949120, 2949120, 2949120, 2949120, 2949120, 2949120, 259726];
 let busy=false;
 function offer(reason=''){
   loading.hidden=true;form.hidden=false;message.hidden=!reason;message.textContent=reason;
@@ -86,7 +86,7 @@ async function start(k){
     async function download(){
       while(next<sizes.length){
         const i=next++;
-        const res=await fetch('./guia/v4/parte-'+String(i+1).padStart(2,'0')+'.bin',{signal:requests.signal,referrerPolicy:'no-referrer'});
+        const res=await fetch('./guia/v5/parte-'+String(i+1).padStart(2,'0')+'.bin',{signal:requests.signal,referrerPolicy:'no-referrer'});
         if(!res.ok)throw new Error('transfer');
         const part=new Uint8Array(await res.arrayBuffer());
         if(part.length!==sizes[i])throw new Error('transfer');
