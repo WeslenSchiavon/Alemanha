@@ -47,7 +47,7 @@ progress::-webkit-progress-value{background:#356659;border-radius:12px}
 </header>
 <section>
 <noscript>Ative o JavaScript para abrir o roteiro.</noscript>
-<div hidden id="loading" role="status"><h2>Abrindo o roteiro…</h2><p id="status">Carregando os mapas e as fotos no seu dispositivo.</p><progress id="load" max="7" value="0" aria-label="Carregamento"></progress></div>
+<div hidden id="loading" role="status"><h2>Abrindo o roteiro…</h2><p id="status">Carregando os mapas e as fotos no seu dispositivo.</p><progress id="load" max="8" value="0" aria-label="Carregamento"></progress></div>
 <form id="gate" hidden>
 <label for="key">Link de acesso</label>
 <p>Use o link completo que recebeu, incluindo a parte depois de #. O roteiro abre neste dispositivo.</p>
@@ -62,7 +62,7 @@ progress::-webkit-progress-value{background:#356659;border-radius:12px}
 'use strict';
 const find=id=>document.getElementById(id);
 const form=find('gate'),input=find('key'),message=find('problem'),loading=find('loading'),meter=find('load'),status=find('status');
-const sizes=[2949120, 2949120, 2949120, 2949120, 2949120, 2949120, 2906092];
+const sizes=[2949120, 2949120, 2949120, 2949120, 2949120, 2949120, 2949120, 259601];
 let busy=false;
 function offer(reason=''){
   loading.hidden=true;form.hidden=false;message.hidden=!reason;message.textContent=reason;
@@ -86,7 +86,7 @@ async function start(k){
     async function download(){
       while(next<sizes.length){
         const i=next++;
-        const res=await fetch('./guia/v3/parte-'+String(i+1).padStart(2,'0')+'.bin',{signal:requests.signal,referrerPolicy:'no-referrer'});
+        const res=await fetch('./guia/v4/parte-'+String(i+1).padStart(2,'0')+'.bin',{signal:requests.signal,referrerPolicy:'no-referrer'});
         if(!res.ok)throw new Error('transfer');
         const part=new Uint8Array(await res.arrayBuffer());
         if(part.length!==sizes[i])throw new Error('transfer');
